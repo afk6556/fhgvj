@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Катаемся по Таганрогу</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;font-family:Arial,sans-serif;color:#fff;overflow:hidden}
+  #pano{position:absolute;inset:0}
+  #hud{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;padding:10px;pointer-events:none}
+  #speed{background:rgba(0,0,0,.6);padding:8px 16px;border-radius:12px;font-size:28px;min-width:120px;text-align:center}
+  #speed small{font-size:14px;opacity:.7}
+  #mini{width:200px;height:150px;border-radius:12px;overflow:hidden;pointer-events:auto;border:2px solid #fff}
+  #top{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
+  #top select,#top button{font-size:16px;padding:8px 10px;border-radius:8px;border:0}
+  #msg{position:absolute;top:60px;left:10px;right:10px;background:rgba(0,0,0,.7);padding:10px;border-radius:10px;z-index:5;display:none}
+  #touch{position:absolute;left:10px;bottom:90px;display:none;gap:8px;z-index:5}
+  #touch button{width:64px;height:64px;font-size:26px;border-radius:50%;border:0;opacity:.8}
+  @media (pointer:coarse){#touch{display:flex}}
+  #help{position:absolute;top:56px;right:10px;font-size:13px;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;z-index:4}
+</style>
+</head>
+<body>
+<div id="pano"></div>
+<div id="top">
+  <select id="place">
+    <option>Таганрог, центр</option>
+    <option>Таганрог, железнодорожный вокзал</option>
+    <option>Таганрог, набережная</option>
+    <option>Ростовская область, село Покровское</option>
+    <option>Ростовская область, посёлок Матвеев Курган</option>
+    <option>Ростовская область, село Неклиновка</option>
+    <option>Ростовская область, село Весело-Вознесенка</option>
+    <option>Ростовская область, село Новобессергеневка</option>
+    <option>Ростовская область, село Большие Салы</option>
+    <option>Ростовская область, село Анастасиевка</option>
+  </select>
+  <button id="go">Поехали</button>
+</div>
+<div id="help">W / ↑ — вперёд, S / ↓ — назад, A D / ← → — повернуть взгляд, мышь — крутить камеру</div>
+<div id="msg"></div>
+<div id="touch">
+  <button id="tl">◀</button><button id="tf">▲</button><button id="tb">▼</button><button id="tr">▶</button>
+</div>
+<div id="hud">
+  <div id="speed"><span id="kmh">0</span> <small>км/ч</small></div>
+  <div id="mini"></div>
+</div>
+
+<script>
+// ВСТАВЬ_СВОЙ_КЛЮЧ — сюда между кавычками вставь свой ключ Яндекса
+const API_KEY = "4e39a3eb-b90e-4f16-8036-f36a8bef7585'";
+
+const $ = id => document.getElementById(id);
+function say(t){ const m=$("msg"); m.style.display=t?"block":"none"; m.textContent=t||""; }
+
+if (API_KEY === "d833e87c-9ee3-4781-a472-c6806113214d") {
+  say("Открой файл в блокноте и вставь свой ключ Яндекса в строку API_KEY вверху скрипта.");
+} else {
+  const s = document.createElement("script");
+  s.src = "https://api-maps.yandex.ru/2.1/?apikey=" + encodeURIComponent(API_KEY) + "&lang=ru_RU&load=package.full";
+  s.onload = () => ymaps.ready(init);
+  s.onerror = () => say("Не удалось загрузить Яндекс. Проверь интернет и ключ.");
+  document.head.appendChild(s);
+}
+
+// Готовые координаты (примерные), чтобы не нужен был геокодер
+const COORDS = {
+  "Таганрог, центр": [47.2357, 38.8970],
+  "Таганрог, железнодорожный вокзал": [47.2236, 38.9181],
+  "Таганрог, набережная": [47.2085, 38.9345],
+  "Ростовская область, посёлок Матвеев Курган": [47.5633, 38.8683]
+};
+
+let player = null, miniMap = null, mark = null, current = null;
+let keys = {}, speed = 0, moving = false, lastStep = 0;
+
+function init(){
+  $("go").onclick = () => start($("place").value);
+  start($("place").value);
+  window.addEventListener("keydown", e => { keys[e.code] = true; });
+  window.addEventListener("keyup", e => { keys[e.code] = false; });
+  const hold = (id, code) => {
+    const b = $(id);
+    const on = e => { e.preventDefault(); keys[code] = true; };
+    const off = e => { e.preventDefault(); keys[code] = false; };
+    b.addEventListener("touchstart", on); b.addEventListener("touchend", off);
+    b.addEventListener("mousedown", on); b.addEventListener("mouseup", off);
+  };
+  hold("tf","KeyW"); hold("tb","KeyS"); hold("tl","KeyA"); hold("tr","KeyD");
+  requestAnimationFrame(loop);
+}
+
+async function start(name){
+  say("Ищу место: " + name + "…");
+  try {
+    let coords = COORDS[name];
+    if (!coords) {
+      const g = await ymaps.geocode(name, {results:1});
+      const obj = g.geoObjects.get(0);
+      if (!obj) { say("Место не найдено."); return; }
+      coords = obj.geometry.getCoordinates();
+    }
+    const found = await ymaps.panorama.locate(coords, {layer:"yandex#panorama"});
+    if (!found.length) { say("Здесь нет панорам. Выбери другое место."); return; }
+    say("");
+    setPanorama(found[0]);
+  } catch(e){
+    console.error(e);
+    say("Ошибка: " + (e && e.message ? e.message : String(e)) + " | Если пишет про ключ или геокодер, выбери первые 4 места в списке.");
+  }
+}
+
+function setPanorama(p){
+  current = p;
+  if (!player) {
+    player = new ymaps.panorama.Player("pano", p, {controls:["zoomControl"], direction:[0,0]});
+  } else {
+    player.setPanorama(p);
+  }
+  const pos = p.getPosition();
+  if (!miniMap) {
+    miniMap = new ymaps.Map("mini", {center:pos, zoom:16, controls:[]});
+    mark = new ymaps.Placemark(pos, {}, {preset:"islands#redCircleDotIcon"});
+    miniMap.geoObjects.add(mark);
+  } else {
+    miniMap.setCenter(pos); mark.geometry.setCoordinates(pos);
+  }
+}
+
+function angleDiff(a,b){ let d=((a-b+540)%360)-180; return Math.abs(d); }
+
+function getDir(){ const d = player.getDirection(); return Array.isArray(d) ? d : [d,0]; }
+
+async function stepTo(forward){
+  if (moving || !current) return;
+  moving = true;
+  try {
+    const view = getDir()[0];
+    const target = forward ? view : (view + 180) % 360;
+    const arrows = current.getConnectionArrows();
+    let best = null, bestD = 361;
+    for (const a of arrows) {
+      const dir = a.getDirection();
+      const ang = Array.isArray(dir) ? dir[0] : dir;
+      const d = angleDiff(((ang%360)+360)%360, target);
+      if (d < bestD) { bestD = d; best = a; }
+    }
+    if (best && bestD < 70) {
+      const p = await (best.getConnectedPanorama ? best.getConnectedPanorama() : best.getPanorama());
+      const dirBefore = getDir();
+      setPanorama(p);
+      player.setDirection(dirBefore);
+    } else {
+      speed = 0;
+    }
+  } catch(e){ speed = 0; }
+  moving = false;
+}
+
+function loop(t){
+  if (player) {
+    const fwd = keys.KeyW || keys.ArrowUp, back = keys.KeyS || keys.ArrowDown;
+    const left = keys.KeyA || keys.ArrowLeft, right = keys.KeyD || keys.ArrowRight;
+    if (left || right) {
+      const d = getDir();
+      player.setDirection([(d[0] + (right ? 2.5 : -2.5) + 360) % 360, d[1]]);
+    }
+    if (fwd || back) speed = Math.min(60, speed + 0.6);
+    else speed = Math.max(0, speed - 1.2);
+    $("kmh").textContent = Math.round(speed);
+    if (speed > 2) {
+      const interval = 1400 - speed * 20;
+      if (t - lastStep > interval) { lastStep = t; stepTo(!back || fwd); }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
