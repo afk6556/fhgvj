@@ -242,7 +242,7 @@ let steps = [];   // {type:'cond'|'q', task, q}
 let idx = 0;
 let shown = false;
 let score = 0, total = 0;
-let recognition = null, listening = false;
+let recognition = null, listening = false, awaiting = false;
 
 const $ = id => document.getElementById(id);
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
@@ -259,6 +259,8 @@ function pickVoice(){
 }
 
 function speak(text, cb){
+  awaiting = false;
+  if (recognition && listening) { try { recognition.abort(); } catch(e) {} listening = false; }
   if(!('speechSynthesis' in window)){ if(cb) cb(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -276,16 +278,43 @@ function setupRecognition(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR) return null;
   const r = new SR();
-  r.lang='ru-RU'; r.continuous=false; r.interimResults=false;
-  r.onresult = e => handleSpeech(e.results[0][0].transcript.toLowerCase());
-  r.onerror = () => { listening=false; $('status').textContent='Голос не распознан. Используйте кнопки.'; };
-  r.onend = () => { listening=false; };
+  r.lang = 'ru-RU';
+  r.continuous = true;      // не обрывать запись при первой паузе
+  r.interimResults = false;
+  r.onresult = e => {
+    const last = e.results[e.results.length - 1];
+    if (!last.isFinal) return;
+    listening = false;
+    try { r.abort(); } catch(err) {}
+    handleSpeech(last[0].transcript.toLowerCase());
+  };
+  r.onerror = e => {
+    listening = false;
+    if (e.error === 'no-speech' || e.error === 'aborted') {
+      // тишина или прерывание: молча слушаем снова, без сообщений об ошибке
+      if (awaiting) setTimeout(listen, 200);
+      return;
+    }
+    $('status').textContent = 'Микрофон недоступен. Проверьте разрешение или отвечайте кнопками.';
+  };
+  r.onend = () => {
+    listening = false;
+    if (awaiting) setTimeout(listen, 200);
+  };
   return r;
 }
+
 function listen(){
-  if(!recognition || listening) return;
-  try { listening=true; $('status').textContent='Слушаю… (ответ, верно, неверно, дальше, повтори)'; recognition.start(); } catch(e){ listening=false; }
+  if(!recognition) return;
+  awaiting = true;
+  if(listening) return;
+  try {
+    listening = true;
+    $('status').textContent = 'Слушаю… говорите, когда будете готовы';
+    recognition.start();
+  } catch(e) { listening = false; setTimeout(listen, 300); }
 }
+
 function handleSpeech(s){
   if(s.includes('повтор')) return repeat();
   if(s.includes('ответ') && !s.includes('неверно')) return showAnswer();
