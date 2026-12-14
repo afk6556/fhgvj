@@ -2,12 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b0e1a">
 <title>Клуб дуэлей — Поттер против Малфоя</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
   --ink:#0b0e1a; --ink2:#131829; --surface:#1a2033; --surface2:#212842; --line:#343d5e; --line2:#4a5378;
@@ -27,6 +28,7 @@ body{
   font-family:"PT Serif",Georgia,serif; font-size:16px; line-height:1.5;
   overflow-x:hidden; min-height:100vh;
 }
+button,input{touch-action:manipulation}
 body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");}
 .bg-fx{position:fixed;inset:-15%;z-index:0;pointer-events:none;filter:blur(70px);opacity:.55}
@@ -40,7 +42,7 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 #app{position:relative;z-index:1}
 h1,h2,h3,.disp{font-family:"Cormorant",Georgia,serif}
 button{font-family:inherit;color:inherit}
-button:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .screen{display:none}
 .screen.active{display:block;animation:screenIn .5s ease}
 @keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -94,14 +96,37 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
 .trio-name{font-family:"Cormorant",serif;font-size:15px;letter-spacing:.14em;fill:#c9cfe8}
 .trio-spark{transform-box:fill-box;transform-origin:center;animation:sparkPulse 1.6s ease-in-out infinite}
 @keyframes sparkPulse{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.25);opacity:1}}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 20px;text-align:left}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 16px;text-align:left}
 .step{background:linear-gradient(180deg,var(--surface),var(--ink2));border:1px solid var(--line);border-radius:14px;padding:14px 15px;position:relative}
 .step::before{content:attr(data-n);position:absolute;top:-11px;left:12px;font-family:"Cormorant",serif;font-weight:700;font-size:15px;
   background:linear-gradient(180deg,#f4c964,#d99a2b);color:#241a08;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .step h3{font-size:19px;color:var(--gold2);margin-bottom:3px}
 .step p{font-size:13px;color:var(--muted);line-height:1.45}
 .step .st-ic{width:26px;height:26px;stroke:var(--violet2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
-.diff-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+/* ---------- MODES (новый блок выбора игры) ---------- */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:6px 0 16px;text-align:left}
+.mode-card{background:linear-gradient(180deg,var(--surface),var(--ink2));border:1px solid var(--line);border-radius:14px;padding:15px 16px;position:relative;transition:border-color .2s,box-shadow .2s,transform .15s}
+.mode-card:hover{border-color:var(--gold)}
+.mode-btn{display:block;width:100%;background:none;border:none;cursor:pointer;text-align:left;color:inherit}
+.mode-btn .m-ic{font-size:22px;margin-right:8px}
+.mode-btn b{font-family:"Cormorant",serif;font-size:20px;font-weight:700;color:#f2ead6;letter-spacing:.02em}
+.mode-btn small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.4}
+.mode-card.solo{border-color:var(--gold-dk);background:linear-gradient(180deg,rgba(232,179,75,.14),rgba(232,179,75,.04) 60%,var(--ink2));box-shadow:0 6px 24px rgba(232,179,75,.12)}
+.mode-card.solo:hover{box-shadow:0 10px 30px rgba(232,179,75,.25);transform:translateY(-2px)}
+.mode-card.solo .mode-btn b{background:linear-gradient(180deg,#ffe9b0,#e8b34b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.net-panel{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2);text-align:center}
+.net-code{font-family:"Cormorant",serif;font-weight:700;font-size:clamp(34px,7vw,46px);letter-spacing:.32em;padding-left:.32em;color:var(--gold2);
+  text-shadow:0 0 24px rgba(255,207,110,.5);margin:4px 0 8px;animation:hintPulse 2s infinite}
+.net-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.net-status{font-size:12.5px;color:var(--muted);margin-top:9px;min-height:18px}
+.net-status.err{color:var(--crimson2)}
+.net-status.ok{color:#8fe6b4}
+#joinInput{background:#0d1120;border:1px solid var(--line2);border-radius:10px;color:var(--gold2);
+  font-family:"Cormorant",serif;font-weight:700;font-size:22px;letter-spacing:.3em;text-transform:uppercase;
+  padding:7px 10px 7px 16px;width:140px;text-align:center}
+#joinInput::placeholder{color:#4a5378;letter-spacing:.14em;font-size:14px;font-family:"PT Serif",serif;font-weight:400}
+.net-off{margin:0 0 14px;padding:10px 14px;border:1px solid #7a2a24;border-radius:10px;background:rgba(192,57,47,.1);color:#ff9a8f;font-size:13px}
+.diff-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
 .diff-label{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--ink2)}
 .seg button{padding:9px 16px;background:transparent;border:none;border-right:1px solid var(--line);cursor:pointer;color:var(--muted);text-align:center;transition:background .2s,color .2s}
@@ -109,8 +134,6 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
 .seg button b{display:block;font-size:14px}
 .seg button small{font-size:10.5px;opacity:.8}
 .seg button.on{background:linear-gradient(180deg,rgba(232,179,75,.22),rgba(232,179,75,.08));color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold-dk)}
-.title-cta{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
-.title-cta .btn-gold{font-size:18px;padding:14px 32px}
 .title-hint{margin-top:16px;font-size:12px;color:var(--muted)}
 .reset-link{background:none;border:none;color:#6b7394;font-size:12px;cursor:pointer;text-decoration:underline dotted;margin-top:10px}
 .reset-link:hover{color:var(--crimson2)}
@@ -185,7 +208,7 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
 .kb-row{display:flex;gap:8px;justify-content:center}
 .kb-key{flex:0 1 88px;min-width:54px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;
   background:linear-gradient(180deg,#2b3350,#1b2136);border:1px solid #3b4364;border-radius:11px;cursor:pointer;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 8px rgba(0,0,0,.4);transition:transform .1s,border-color .15s,box-shadow .15s;color:#d6dcf5;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 8px rgba(0,0,0,.4);transition:transform .1s,border-color .15s,box-shadow .15s;color:#d6dcf5;user-select:none;-webkit-user-select:none}
 .kb-key .rune{width:22px;height:30px}
 .kb-key .kn{font-size:9.5px;letter-spacing:.12em;color:var(--muted);font-weight:700}
 .kb-key:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 5px 14px rgba(232,179,75,.15),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -210,6 +233,7 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
 .arsenal-count{font-family:"Cormorant",serif;font-size:21px;font-weight:700;color:var(--gold2)}
 .study-footer .req{font-size:13px;color:var(--muted)}
 .study-footer .grow{flex:1}
+#readyBtn.on{background:linear-gradient(180deg,#4f9e6a,#1f8a5b);color:#eafff2;border-color:#1f6b45;box-shadow:0 0 18px rgba(46,204,113,.35)}
 /* ---------- DUEL ---------- */
 #scr-duel.active{display:flex;flex-direction:column;min-height:100vh}
 .duel-wrap{width:min(1240px,100%);margin:0 auto;padding:10px 14px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -243,6 +267,7 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
 .plate-name{display:flex;align-items:center;gap:7px;font-family:"Cormorant",serif;font-weight:700;font-size:clamp(13px,1.8vw,17px);letter-spacing:.05em;margin-bottom:5px}
 .crest{width:19px;height:22px;flex:none}
 .plate-h .plate-name{color:#ffb0a6}.plate-d .plate-name{color:#a5ecc4}
+.you-tag{font-size:9px;font-weight:700;letter-spacing:.1em;color:#241a08;background:var(--gold);border-radius:4px;padding:1px 6px;display:none}
 .shield-ic{width:15px;height:15px;stroke:var(--ice);fill:rgba(94,200,242,.2);stroke-width:2;opacity:.18;transition:opacity .2s;margin-left:auto;filter:drop-shadow(0 0 5px rgba(94,200,242,.9))}
 .shield-ic.on{opacity:1;animation:hintPulse 1.4s infinite}
 .bar{position:relative;height:13px;border-radius:99px;background:#0b0e19;border:1px solid #2a3252;overflow:hidden;margin-bottom:5px}
@@ -401,6 +426,7 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
   .sound-fab{padding:7px 11px;font-size:12px;top:8px;right:8px}
   #scr-title{padding-top:56px}
   .arena-frame{width:100%}
+  .modes{grid-template-columns:1fr}
 }
 @media (max-height:740px) and (min-width:641px){
   .arena-frame{width:min(100%,calc((100vh - 420px)*1.786))}
@@ -439,26 +465,56 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
         <div class="step" data-n="2">
           <svg class="st-ic" viewBox="0 0 24 24"><path d="M4 4h7v16H4zM13 4h7v16h-7zM7.5 8h0M16.5 8h0"/></svg>
           <h3>Собери арсенал</h3>
-          <p>Каждое изученное заклинание — карта в бою. Чем больше слов Арканы ты знаешь, тем шире арсенал против Малфоя.</p>
+          <p>Каждое изученное заклинание — карта в бою. Чем больше слов Арканы ты знаешь, тем шире арсенал.</p>
         </div>
         <div class="step" data-n="3">
           <svg class="st-ic" viewBox="0 0 24 24"><path d="M4 20L20 4M4 4l16 16"/><circle cx="12" cy="12" r="2.4"/></svg>
-          <h3>Победи Малфоя</h3>
-          <p>Набирай руны быстрее, чем Драко готовит удар. «Протего» отбивает всё. А Снейп… Снейп будет мешать. Обоим.</p>
+          <h3>Победи противника</h3>
+          <p>Набирай руны быстрее, чем враг готовит удар. Против Драко-бота или друга с его телефона.</p>
         </div>
       </div>
+
+      <div class="modes">
+        <div class="mode-card solo">
+          <button class="mode-btn" id="modeSolo"><span class="m-ic">⚔</span><b>Соло против Драко</b>
+          <small>Три раунда, сложность, подлянки Снейпа. Ты — Гарри, Драко ведёт бой сам.</small></button>
+        </div>
+        <div class="mode-card" id="modeHostWrap">
+          <button class="mode-btn" id="modeHost"><span class="m-ic">🕯</span><b>Дуэль с другом — создать</b>
+          <small>Создай дуэль, покажи код другу. Ты играешь Гарри, друг — Драко. Работает между ноутбуком и телефоном.</small></button>
+          <div class="net-panel" id="hostPanel" hidden>
+            <div style="font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase">Код дуэли</div>
+            <div class="net-code" id="hostCode">····</div>
+            <div class="net-row">
+              <button class="btn btn-sm btn-ghost" id="copyCode">Скопировать код</button>
+              <button class="btn btn-sm btn-ghost" id="hostCancel">Отмена</button>
+            </div>
+            <div class="net-status" id="hostStatus">Создаю дуэль…</div>
+          </div>
+        </div>
+        <div class="mode-card">
+          <div class="mode-btn" style="cursor:default"><span class="m-ic">📜</span><b>Войти по коду</b>
+          <small>Для второго игрока — например, с телефона. Введи код, который показал создатель дуэли.</small></div>
+          <div class="net-panel">
+            <div class="net-row">
+              <input id="joinInput" maxlength="6" placeholder="код" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Код дуэли">
+              <button class="btn btn-sm btn-gold" id="joinBtn">Подключиться</button>
+            </div>
+            <div class="net-status" id="joinStatus"></div>
+          </div>
+        </div>
+      </div>
+      <div class="net-off" id="netOff" hidden>Друг-режиму нужен интернет (сервер знакомств недоступен или заблокирован). Соло-игра работает как всегда.</div>
+
       <div class="diff-row">
-        <span class="diff-label">Сложность</span>
+        <span class="diff-label">Сложность · только для бота</span>
         <div class="seg" id="diffSeg">
           <button data-diff="0"><b>Ученик</b><small>Драко медлителен</small></button>
           <button data-diff="1" class="on"><b>Дуэлянт</b><small>честный бой</small></button>
           <button data-diff="2"><b>Мастер</b><small>Драко безжалостен</small></button>
         </div>
       </div>
-      <div class="title-cta">
-        <button id="startBtn" class="btn btn-gold">В кабинет зельеварения →</button>
-      </div>
-      <div class="title-hint">Физическая клавиатура дублирует руны по расположению клавиш (Q W E R T · A S D F G · Z X C V) — раскладка не важна.</div>
+      <div class="title-hint">Физическая клавиатура дублирует руны по расположению клавиш (Q W E R T · A S D F G · Z X C V) — раскладка не важна. На телефоне просто тапай по рунам.</div>
       <button id="resetSave" class="reset-link">Стереть прогресс</button>
     </div>
   </section>
@@ -472,7 +528,7 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
         <span class="chip gold" id="studyRound">Раунд I</span>
         <span class="chip">Язык Аркана · 14 рун</span>
       </div>
-      <div class="study-sub">Кабинет зельеварения. Снейп наблюдает из тени и уже недоволен.</div>
+      <div class="study-sub" id="studySub">Кабинет зельеварения. Снейп наблюдает из тени и уже недоволен.</div>
       <div class="study-quote" id="studyQuote">«Вязь Аркана. Четырнадцать рун. Пиши без ошибок — или не пиши вовсе.»</div>
       <div class="study-grid">
         <aside class="panel book">
@@ -491,6 +547,8 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
           <span class="arsenal-count" id="arsenalCount">Арсенал: 0/8</span>
           <span class="req" id="studyReq"></span>
           <span class="grow"></span>
+          <span class="chip" id="oppChip" style="display:none">Соперник: изучено 0/8</span>
+          <button id="readyBtn" class="btn btn-ghost" style="display:none">Готов ✓</button>
           <button id="resumeBtn" class="btn btn-ghost" style="display:none">↩ Вернуться к дуэли</button>
           <button id="toDuelBtn" class="btn btn-gold" disabled>На помост →</button>
         </div>
@@ -514,25 +572,26 @@ kbd{font-family:"PT Serif",serif;font-size:10px;background:#0d1120;border:1px so
       </div>
       <div class="arena-frame">
         <div class="arena-stage" id="arenaStage">
-          <svg id="arenaSvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" aria-label="Дуэльный помост: Гарри против Драко, судья Снейп"></svg>
+          <svg id="arenaSvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" aria-label="Дуэльный помост"></svg>
           <canvas id="fxCanvas"></canvas>
           <div class="floaters" id="floaters"></div>
           <div class="plate plate-h">
             <div class="plate-name">
               <svg class="crest" viewBox="0 0 20 23"><path d="M10 1 L19 4 V12 Q19 19 10 22 Q1 19 1 12 V4 Z" fill="#8f1f22" stroke="#e8b34b" stroke-width="1.4"/><text x="10" y="15" text-anchor="middle" font-size="10" font-family="Cormorant,serif" font-weight="700" fill="#ffcf6e">Г</text></svg>
-              Гарри · Гриффиндор
+              Гарри <span class="you-tag" id="youH">ТЫ</span>
               <svg class="shield-ic" id="shieldHIc" viewBox="0 0 24 24"><path d="M12 3 L20 6 V12 Q20 19 12 21 Q4 19 4 12 V6 Z"/></svg>
             </div>
             <div class="bar hp-h"><span class="bar-lab">Здоровье</span><div class="bar-fill" id="hpHFill" style="width:100%"></div><span class="bar-text" id="hpHText">100</span></div>
-            <div class="bar mana"><span class="bar-lab">Магия</span><div class="bar-fill" id="manaFill" style="width:100%"></div><span class="bar-text" id="manaText">100</span></div>
+            <div class="bar mana" id="manaRowH"><span class="bar-lab">Магия</span><div class="bar-fill" id="manaFillH" style="width:100%"></div><span class="bar-text" id="manaTextH">100</span></div>
           </div>
           <div class="plate plate-d">
             <div class="plate-name">
               <svg class="crest" viewBox="0 0 20 23"><path d="M10 1 L19 4 V12 Q19 19 10 22 Q1 19 1 12 V4 Z" fill="#145c38" stroke="#c9d3cf" stroke-width="1.4"/><text x="10" y="15" text-anchor="middle" font-size="10" font-family="Cormorant,serif" font-weight="700" fill="#e6efeb">С</text></svg>
-              Драко · Слизерин
+              Драко <span class="you-tag" id="youD">ТЫ</span>
               <svg class="shield-ic" id="shieldDIc" viewBox="0 0 24 24"><path d="M12 3 L20 6 V12 Q20 19 12 21 Q4 19 4 12 V6 Z"/></svg>
             </div>
             <div class="bar hp-d"><span class="bar-lab">Здоровье</span><div class="bar-fill" id="hpDFill" style="width:100%"></div><span class="bar-text" id="hpDText">100</span></div>
+            <div class="bar mana" id="manaRowD" style="display:none"><span class="bar-lab">Магия</span><div class="bar-fill" id="manaFillD" style="width:100%"></div><span class="bar-text" id="manaTextD">100</span></div>
             <div class="tele" id="tele">
               <div class="tele-name"><span id="teleName">Драко выжидает…</span><em id="teleState"></em></div>
               <div class="tele-bar"><div class="tele-fill" id="teleFill"></div></div>
@@ -616,19 +675,19 @@ const CODEMAP = {}; Object.keys(RUNES).forEach(id=>CODEMAP['Key'+RUNES[id].k]=id
 
 const SPELLS = [
  {id:'protego',ru:'Протего',translit:'Kalomi',runes:['ka','lo','mi'],type:'shield',cost:15,cd:3.5,power:0,round:1,color:'#5ec8f2',
-  desc:'Щит из синего света. Поглощает следующий удар Малфоя. Не спасает от очков, снятых Снейпом, — его оценки выше магии.'},
+  desc:'Щит из синего света. Поглощает следующий удар. Не спасает от очков, снятых Снейпом, — его оценки выше магии.'},
  {id:'stupefy',ru:'Ступефай',translit:'Sutanfel',runes:['su','tan','fe','el'],type:'dmg',cost:20,cd:3,power:12,round:1,color:'#ff5a4e',
-  desc:'Оглушающий алый луч. Наносит 12 урона. Классика дуэльного клуба, одобренная… никем.'},
+  desc:'Оглушающий алый луч. Наносит 12 урона. Классика дуэльного клуба.'},
  {id:'expell',ru:'Экспеллиармус',translit:'Elsuritor',runes:['el','su','rit','or'],type:'disarm',cost:25,cd:6,power:6,round:1,color:'#ffb347',
-  desc:'Выбивает палочку: 6 урона, срывает заклинание, которое Драко готовит, и ломает его щит. Единственное, что пробивает «Протего» Малфоя.'},
+  desc:'Выбивает палочку: 6 урона, срывает заклинание, которое противник готовит, и ломает его щит. Единственное, что пробивает «Протего».'},
  {id:'episkey',ru:'Эпискей',translit:'Miloel',runes:['mi','lo','el'],type:'heal',cost:30,cd:8,power:16,round:1,color:'#7ee08a',
   desc:'Тёплое зелёное сияние сращивает раны: +16 здоровья. Снейп называет это «жалостью к себе», но не запрещает.'},
  {id:'tarant',ru:'Таранталлегра',translit:'Tanurlovi',runes:['tan','ur','lo','vi'],type:'dmg',cost:22,cd:6,power:10,round:2,color:'#ff5ad0',
-  desc:'Пляска тарантула: 10 урона, и ноги Малфоя живут своей жизнью — следующее его заклинание готовится заметно дольше.'},
+  desc:'Пляска тарантула: 10 урона. В бою с ботом замедляет его каст; против живого соперника выжигает ему 8 магии.'},
  {id:'furnunc',ru:'Фурункулюс',translit:'Furnoka',runes:['fe','ur','no','ka'],type:'dmg',cost:24,cd:7,power:8,round:2,color:'#a4e34d',
-  desc:'Проклятие фурункулов: 8 урона сразу и ещё 3×2 со временем. Некрасиво. Эффективно. Снейп делает вид, что не улыбается.'},
+  desc:'Проклятие фурункулов: 8 урона сразу и ещё 3×2 со временем. Некрасиво. Эффективно.'},
  {id:'incendio',ru:'Инцендио',translit:'Vifetan',runes:['vi','fe','tan'],type:'dmg',cost:18,cd:4,power:9,round:3,color:'#ff8c2e',
-  desc:'Огненная струя: 9 урона. Короткое слово, дешёвое и быстрое — идеально, чтобы перебить подготовку Драко.'},
+  desc:'Огненная струя: 9 урона. Короткое слово, дешёвое и быстрое — идеально, чтобы перебить подготовку врага.'},
  {id:'levi',ru:'Левикорпус',translit:'Loviorasha',runes:['lo','vi','or','as','sha'],type:'dmg',cost:35,cd:9,power:16,round:3,color:'#b48cff',
   desc:'Подвешивает противника за ногу: 16 урона и 1.5 секунды беспомощного вращения. Длинное слово — страшный результат.'}
 ];
@@ -661,20 +720,15 @@ const DIFFS = [
 const ROMAN = ['I','II','III'];
 const CANDLES = [{x:140,y:118},{x:262,y:88},{x:418,y:128},{x:582,y:92},{x:722,y:124},{x:862,y:84},{x:338,y:168},{x:662,y:168}];
 const HARRY_POS={x:230,y:352}, DRACO_POS={x:770,y:352};
+const SIDE_X={H:23,D:77};
 
 const SNAPE_EVENTS = [
- {t:'h',id:'points',title:'«Минус десять очков с Гриффиндора!»',fx:'Оценки Снейпа ранят: −6 здоровья. Щит бессилен против его журнала.',
-  quip:'Десять очков, Поттер. За то, что дышишь слишком самодовольно.',apply(D){damageHarry(6,true);floater(23,40,'−10 очков','points');}},
- {t:'h',id:'elbow',title:'Снейп «случайно» задел твой локоть',fx:'Набор сбит, руны запечатаны на 2 секунды.',
-  quip:'Ох. Не заметил тебя, Поттер. Ты такой… незаметный.',apply(D){D.prog=0;updateStrip();D.silence=2;floater(23,46,'Руны запечатаны!','info');}},
- {t:'h',id:'whisper',title:'Снейп шепчет Малфою контрзаклинание',fx:'Драко получает щит против твоего следующего удара. Экспеллиармус его сорвёт.',
-  quip:'Подсказка Малфою? Это называется «педагогика», Поттер.',apply(D){D.shieldD=true;D.shieldDUntil=D.time+12;syncShields();floater(77,42,'Щит Малфоя','block');}},
- {t:'d',id:'points20',title:'«Минус двадцать очков со Слизерина. За высокомерие.»',fx:'Драко теряет 8 здоровья. Снейп справедлив… иногда.',
-  quip:'Двадцать очков, Малфой. Твоё лицо оскорбляет мой зал.',apply(D){damageDraco(8,true);floater(77,40,'−20 очков','points');}},
- {t:'d',id:'mantle',title:'Снейп наступил на мантию Малфоя',fx:'Заклинание Драко сорвано, он оглушён на 3 секунды.',
-  quip:'Мантия длиннее таланта, Малфой. Бывает.',apply(D){dracoCancel();D.draco.stunned=3;floater(77,46,'Оглушён!','info');}},
- {t:'d',id:'posture',title:'Снейп «поправляет» стойку Малфоя',fx:'Следующие два заклинания Драко готовятся заметно дольше.',
-  quip:'Локоть ниже, Малфой. И ещё ниже. Ещё. Вот теперь стой.',apply(D){D.draco.slowCasts=2;floater(77,46,'Стойка «исправлена»','info');}}
+ {t:'h',id:'points',title:'«Минус десять очков с Гриффиндора!»',fx:'Оценки Снейпа ранят: −6 здоровья Гарри. Щит бессилен против его журнала.',quip:'Десять очков, Поттер. За то, что дышишь слишком самодовольно.'},
+ {t:'h',id:'elbow',title:'Снейп «случайно» задел локоть',fx:'Набор рун сбит, руны запечатаны на 2 секунды.',quip:'Ох. Не заметил тебя. Ты такой… незаметный.'},
+ {t:'h',id:'whisper',title:'Снейп шепчет контрзаклинание',fx:'Драко получает щит против следующего удара. Экспеллиармус его сорвёт.',quip:'Подсказка Малфою? Это называется «педагогика».'},
+ {t:'d',id:'points20',title:'«Минус двадцать очков со Слизерина. За высокомерие.»',fx:'Драко теряет 8 здоровья. Снейп справедлив… иногда.',quip:'Двадцать очков, Малфой. Твоё лицо оскорбляет мой зал.'},
+ {t:'d',id:'mantle',title:'Снейп наступил на мантию Малфоя',fx:'Заклинание Драко сорвано, он оглушён на 3 секунды.',quip:'Мантия длиннее таланта, Малфой. Бывает.'},
+ {t:'d',id:'posture',title:'Снейп «поправляет» стойку Малфоя',fx:'Следующие два заклинания Драко готовятся заметно дольше.',quip:'Локоть ниже, Малфой. И ещё ниже. Ещё. Вот теперь стой.'}
 ];
 const QUIPS = [
  'Палочку выше, Поттер. Это не ложка.',
@@ -690,20 +744,22 @@ const LEARN_QUOTES = {
  low:['Сносно. Малфой справился бы быстрее. Вдвое.','Засчитано. С трудом. Как и твоё существование.']
 };
 const STUDY_QUOTES = [
- '«Вязь Аркана. Четырнадцать рун. Пиши без ошибок — или не пиши вовсе.»',
- '«Каждая руна — слог. Каждый слог — искра. Ошибёшься — получишь по бровям.»',
- '«Слово на Аркане нельзя произнести наугад. Его нужно начертать. Руками. Как варвары.»'
+ 'Вязь Аркана. Четырнадцать рун. Пиши без ошибок — или не пиши вовсе.',
+ 'Каждая руна — слог. Каждый слог — искра. Ошибёшься — получишь по бровям.',
+ 'Слово на Аркане нельзя произнести наугад. Его нужно начертать. Руками. Как варвары.'
 ];
 
 /* ============================================================
    СОСТОЯНИЕ
 ============================================================ */
 const S = {
- screen:'title', diff:1, sound:true, round:1,
+ screen:'title', mode:null /* 'bot' | 'pvp-host' | 'pvp-guest' */, diff:1, sound:true, round:1,
  learned:new Set(), grades:{},
  study:{sel:'protego', trial:{active:false,idx:0,mistakes:0,t0:0,spellId:null}},
- pausedDuel:false, duel:null
+ pausedDuel:false, duel:null,
+ myReady:false, oppReady:false, oppLearned:0
 };
+const NET = {peer:null,conn:null,code:null,joinTimer:null};
 let duelToken=0, bannerTO=null, toastTO=null, resetArmed=false;
 const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id=>document.getElementById(id);
@@ -711,6 +767,7 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const isPvp=()=>S.mode==='pvp-host'||S.mode==='pvp-guest';
 
 function save(){ try{ localStorage.setItem('duelclub_v1',JSON.stringify({learned:[...S.learned],grades:S.grades,round:S.round,diff:S.diff,sound:S.sound})); }catch(e){} }
 function load(){ try{ const d=JSON.parse(localStorage.getItem('duelclub_v1')); if(!d)return;
@@ -718,7 +775,7 @@ function load(){ try{ const d=JSON.parse(localStorage.getItem('duelclub_v1')); i
  S.round=clamp(d.round||1,1,3); S.diff=clamp(d.diff==null?1:d.diff,0,2); S.sound=d.sound!==false; }catch(e){} }
 
 /* ============================================================
-   ЗВУК (WebAudio, всё синтезировано)
+   ЗВУК
 ============================================================ */
 let AC=null, master=null, musicGain=null, nextNote=0, beatIdx=0;
 function initAudio(){
@@ -763,7 +820,6 @@ const sHeal=()=>{[392,523,659].forEach((f,i)=>tone(f,0.3,'sine',0.09,i*0.08));};
 const sSting=()=>{tone(110,0.7,'sawtooth',0.1);tone(116,0.7,'sawtooth',0.1);noise(0.4,0.04,200,90);};
 const sWin=()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,0.5,'triangle',0.12,i*0.13));};
 const sLose=()=>{[330,262,208,165].forEach((f,i)=>tone(f,0.55,'sine',0.12,i*0.18));};
-/* тёмный вальс */
 const BASS=[73.4,55,87.3,65.4], CH1=[174.6,220], CH2=[220,261.6], MEL=[293.7,0,349.2,329.6,0,261.6,220,0,293.7,0,174.6,0];
 function musicTick(){
  if(!AC||!S.sound)return;
@@ -782,6 +838,112 @@ function setSound(on){
  $('soundBtn').classList.toggle('muted',!on);
  $('soundLabel').textContent=on?'Звук вкл':'Звук выкл'; save();
 }
+
+/* ============================================================
+   СЕТЬ (PeerJS / WebRTC)
+============================================================ */
+function netAvailable(){return typeof window.Peer==='function';}
+function genCode(){
+ const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';
+ for(let i=0;i<4;i++)c+=CH[Math.floor(Math.random()*CH.length)];
+ return c;
+}
+function send(o){ if(NET.conn&&NET.conn.open){ try{NET.conn.send(o);}catch(e){} } }
+function netCleanup(){
+ try{ send({type:'quit'}); }catch(e){}
+ clearTimeout(NET.joinTimer);
+ try{ if(NET.conn)NET.conn.close(); }catch(e){}
+ try{ if(NET.peer)NET.peer.destroy(); }catch(e){}
+ NET.peer=null;NET.conn=null;NET.code=null;
+ S.oppReady=false;S.oppLearned=0;S.myReady=false;
+}
+function netStatus(el,txt,cls){ el.textContent=txt; el.className='net-status'+(cls?' '+cls:''); }
+function hostCreate(){
+ if(!netAvailable())return;
+ NET.code=genCode();
+ netStatus($('hostStatus'),'Создаю дуэль…');
+ $('hostCode').textContent='····';
+ $('hostPanel').hidden=false;
+ const peer=new Peer('dd-'+NET.code);
+ NET.peer=peer;
+ peer.on('open',()=>{ $('hostCode').textContent=NET.code; netStatus($('hostStatus'),'Покажи код другу — пусть введёт его в «Войти по коду». Жду подключения…'); });
+ peer.on('connection',c=>{
+  if(NET.conn){ try{c.close();}catch(e){} return; }
+  NET.conn=c; wireConn(true);
+ });
+ peer.on('error',err=>{
+  if(err.type==='unavailable-id'){ try{peer.destroy();}catch(e){} NET.peer=null; hostCreate(); return; }
+  netStatus($('hostStatus'),'Ошибка сети: '+err.type,'err');
+ });
+}
+function joinByCode(){
+ if(!netAvailable())return;
+ let code=$('joinInput').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(code.length<4){ netStatus($('joinStatus'),'Введи код из 4 символов.','err'); return; }
+ netStatus($('joinStatus'),'Подключаюсь к дуэли '+code+'…');
+ const peer=new Peer();
+ NET.peer=peer;
+ peer.on('open',()=>{
+  const conn=peer.connect('dd-'+code,{reliable:true});
+  NET.conn=conn;
+  wireConn(false);
+  NET.joinTimer=setTimeout(()=>{
+   if(NET.conn&&!NET.conn.open){ netStatus($('joinStatus'),'Дуэль с кодом '+code+' не найдена. Проверь код.','err'); netCleanup(); }
+  },9000);
+ });
+ peer.on('error',err=>{
+  if(err.type==='peer-unavailable'){ netStatus($('joinStatus'),'Дуэль с кодом '+code+' не найдена.','err'); netCleanup(); }
+  else netStatus($('joinStatus'),'Ошибка сети: '+err.type,'err');
+ });
+}
+function wireConn(isHost){
+ const c=NET.conn;
+ c.on('open',()=>{
+  clearTimeout(NET.joinTimer);
+  S.mode=isHost?'pvp-host':'pvp-guest';
+  S.myReady=false;S.oppReady=false;S.oppLearned=0;
+  toast('Соперник подключился! Оба изучаете заклинания.');
+  showScreen('study');
+  setStudyQuote('Дуэль с живым соперником. Все восемь заклинаний открыты. Изучи хотя бы три и нажми «Готов».');
+  send({type:'learned',n:S.learned.size,ready:S.myReady});
+ });
+ c.on('data',onMsg);
+ c.on('close',()=>netLost(false));
+ c.on('error',()=>netLost(false));
+}
+function onMsg(m){
+ if(!m||typeof m!=='object')return;
+ switch(m.type){
+  case 'learned': S.oppLearned=m.n; S.oppReady=!!m.ready; updateOppUI(); hostMaybeStart(); break;
+  case 'ready': S.oppReady=!!m.v; updateOppUI(); hostMaybeStart(); break;
+  case 'start': startDuelPvp(); break;
+  case 'study': bothToStudy(); break;
+  case 'cast': foeCast(m.id); break;
+  case 'snape': { const ev=SNAPE_EVENTS.find(e=>e.id===m.id);
+    if(ev&&S.duel&&!S.duel.over){ presentSnape(ev); doSnapeEffects(ev); S.duel.snapeT=m.next||16; S.duel.snapeMax=S.duel.snapeT; } } break;
+  case 'quit': netLost(true); break;
+ }
+}
+function netLost(graceful){
+ const wasPvp=isPvp();
+ netCleanup();
+ if(S.mode!=='bot')S.mode=null;
+ if(!wasPvp)return;
+ hideResult();
+ if(S.screen==='duel'||S.screen==='study'){ showScreen('title'); }
+ toast(graceful?'Соперник покинул дуэль.':'Связь с соперником потеряна.');
+}
+function hostMaybeStart(){
+ if(S.mode==='pvp-host'&&S.myReady&&S.oppReady&&S.screen==='study'){
+  send({type:'start'}); startDuelPvp();
+ }
+}
+function bothToStudy(){
+ hideResult(); S.myReady=false; S.oppReady=false;
+ if(S.screen!=='study')showScreen('study');
+ updateOppUI(); toast('Возвращаемся к урокам — можно доучить заклинания.');
+}
+window.addEventListener('beforeunload',()=>{ try{send({type:'quit'});}catch(e){} });
 
 /* ============================================================
    SVG-ПОСТРОЕНИЕ
@@ -961,9 +1123,8 @@ function showScreen(name){
 }
 function toast(msg){
  const t=$('toast'); t.textContent=msg; t.classList.add('show');
- clearTimeout(toastTO); toastTO=setTimeout(()=>t.classList.remove('show'),2400);
+ clearTimeout(toastTO); toastTO=setTimeout(()=>t.classList.remove('show'),2600);
 }
-/* комментарии Снейпа */
 const CM={queue:[],cur:null,shown:0,hold:0};
 function pushComment(text,mood){
  CM.queue.push({text,mood:mood||'frown'});
@@ -983,16 +1144,30 @@ function setStudyQuote(t){const q=$('studyQuote');q.style.opacity=0;setTimeout((
 /* ============================================================
    ОБУЧЕНИЕ
 ============================================================ */
-function availableSpells(){return SPELLS.filter(s=>s.round<=S.round);}
-function renderStudyAll(){renderBook();renderDetail();updateStudyFooter();
- $('studyRound').textContent='Раунд '+ROMAN[S.round-1];
- $('resumeBtn').style.display=S.pausedDuel?'':'none';
- $('toDuelBtn').style.display=S.pausedDuel?'none':'';
+function renderStudyAll(){
+ renderBook();renderDetail();updateStudyFooter();
+ const pvp=isPvp();
+ $('studyRound').textContent=pvp?'Дуэль с другом':'Раунд '+ROMAN[S.round-1];
+ $('studySub').textContent=pvp?'Оба игрока изучают заклинания на своих устройствах. Гримуар открыт целиком.':'Кабинет зельеварения. Снейп наблюдает из тени и уже недоволен.';
+ $('resumeBtn').style.display=(!pvp&&S.pausedDuel)?'':'none';
+ $('toDuelBtn').style.display=pvp?'none':'';
+ $('readyBtn').style.display=pvp?'':'none';
+ $('oppChip').style.display=pvp?'':'none';
+ updateOppUI();
+}
+function updateOppUI(){
+ if(!isPvp())return;
+ $('oppChip').textContent=`Соперник: изучено ${S.oppLearned}/8${S.oppReady?' · готов ✓':''}`;
+ $('oppChip').className='chip'+(S.oppReady?' green':'');
+ const rb=$('readyBtn');
+ rb.textContent=S.myReady?'Готов ✓ (отменить)':'Готов ✓';
+ rb.className='btn'+(S.myReady?' on':' btn-ghost');
 }
 function renderBook(){
  $('bookList').innerHTML=SPELLS.map((s,i)=>{
-  const locked=s.round>S.round, learned=S.learned.has(s.id);
-  const isNew=!locked&&!learned&&s.round===S.round&&S.round>1;
+  const pvp=isPvp();
+  const locked=!pvp&&s.round>S.round, learned=S.learned.has(s.id);
+  const isNew=!locked&&!learned&&!pvp&&s.round===S.round&&S.round>1;
   const st=locked?`🔒 раунд ${ROMAN[s.round-1]}`:learned?`<span class="ok">✓ изучено</span><br>${S.grades[s.id]||''}`:'не изучено';
   return `<button class="book-item ${S.study.sel===s.id?'active':''} ${locked?'locked':''}" data-id="${s.id}">
    ${iconSVG(s.type,s.color)}
@@ -1002,7 +1177,7 @@ function renderBook(){
 }
 function renderDetail(){
  const s=SPELL_BY_ID[S.study.sel], tr=S.study.trial;
- const locked=s.round>S.round, learned=S.learned.has(s.id);
+ const locked=!isPvp()&&s.round>S.round, learned=S.learned.has(s.id);
  const eff=s.type==='shield'?'поглощает 1 удар':s.type==='heal'?`+${s.power} здоровья`:s.type==='disarm'?`${s.power} урона + срыв каста`:`${s.power} урона`;
  const slots=s.runes.map((r,i)=>{
   let cls=''; if(tr.active&&tr.spellId===s.id){cls=i<tr.idx?'done':i===tr.idx?'current':'';}
@@ -1059,10 +1234,16 @@ function finishTrial(){
  sLearn(); save();
  setStudyQuote(pick(tr.mistakes===0?LEARN_QUOTES.best:tr.mistakes<=2?LEARN_QUOTES.mid:LEARN_QUOTES.low));
  renderBook();renderDetail();updateStudyFooter();
+ if(isPvp())send({type:'learned',n:S.learned.size,ready:S.myReady});
  if(first)toast(`«${s.ru}» изучено и добавлено в арсенал!`);
 }
 function updateStudyFooter(){
  $('arsenalCount').textContent=`Арсенал: ${S.learned.size}/${SPELLS.length}`;
+ if(isPvp()){
+  const need=Math.max(0,3-S.learned.size);
+  $('studyReq').textContent=need>0?`Изучи ещё ${need}, затем нажми «Готов». Соперник ждёт.`:'Готов? Жми «Готов». Дуэль начнётся, когда оба будут готовы.';
+  updateOppUI(); return;
+ }
  const need=Math.max(0,3-S.learned.size);
  $('studyReq').textContent=need>0?`Снейп допустит к дуэли после 3 изученных заклинаний (осталось ${need}).`:(S.pausedDuel?'Дуэль приостановлена. Изучи новое — и возвращайся.':'Снейп скрипит пером: «Допуск подписан. Не заставляй меня жалеть».');
  const btn=$('toDuelBtn');btn.disabled=need>0;
@@ -1086,13 +1267,15 @@ function studyRune(id,keyEl){
 /* ============================================================
    ДУЭЛЬ: состояние и рендер
 ============================================================ */
-function freshDuel(round){
+function freshDuel(round,mp,mySide){
  const R=ROUNDS[round-1];
- return {round,hpH:100,hpD:R.hp,hpDMax:R.hp,mana:100,
-  shieldH:false,shieldHUntil:0,shieldD:false,shieldDUntil:0,
+ return {mp:!!mp,mySide:mySide||'H',foeSide:(mySide==='D')?'H':'D',
+  round,hpH:100,hpD:mp?100:R.hp,hpDMax:mp?100:R.hp,mana:100,
+  shield:{H:false,D:false},shieldUntil:{H:0,D:0},
+  stun:{H:0,D:0},dot:{H:{ticks:0,t:0},D:{ticks:0,t:0}},
   cds:{},sel:null,prog:0,silence:0,
   draco:{phase:'idle',t:rand(2.6,3.6),spell:null,windDur:0,stunned:0,slowCasts:0,healed:false,last:''},
-  dot:{ticks:0,t:0},snapeT:rand(9,12),lastEvent:'',quipT:rand(14,20),
+  snapeT:rand(9,12),snapeMax:16,lastEvent:'',quipT:rand(14,20),
   time:0,over:false,result:null,
   stats:{casts:0,dmg:0,blocks:0,keysGood:0,keysTotal:0,sabH:0,sabD:0}};
 }
@@ -1130,6 +1313,7 @@ function updateStrip(){
 function selectSpell(s){
  const D=S.duel;if(!D||D.over)return;
  if(D.silence>0){toast('Снейп запечатал руны — подожди!');sErr();return;}
+ if(D.stun[D.mySide]>0){toast('Ты оглушён — палочка не слушается!');sErr();return;}
  if(D.sel&&D.sel.id===s.id){deselect();return;}
  if((D.cds[s.id]||0)>0){toast(`«${s.ru}» перезаряжается: ${D.cds[s.id].toFixed(1)}с`);sErr();return;}
  if(D.mana<s.cost){toast(`Мало магии: нужно ${s.cost} ✦`);sErr();return;}
@@ -1170,14 +1354,14 @@ function keyElFor(id){
  return kb.querySelector(`[data-rune="${id}"]`);
 }
 
-/* ---------- каст и эффекты ---------- */
-function armCast(which){
- const a=$('arm'+which);if(!a)return;
+/* ---------- каст, попадания, урон (по сторонам) ---------- */
+function armCast(side){
+ const a=$('arm'+side);if(!a)return;
  a.classList.remove('casting');void a.getBoundingClientRect();a.classList.add('casting');
  setTimeout(()=>a.classList.remove('casting'),480);
 }
-function charHit(which){
- const c=$('char'+which);if(!c)return;
+function charHit(side){
+ const c=$('char'+side);if(!c)return;
  c.classList.remove('hit');void c.getBoundingClientRect();c.classList.add('hit');
  setTimeout(()=>c.classList.remove('hit'),360);
 }
@@ -1185,71 +1369,108 @@ function castSpell(s){
  const D=S.duel;if(!D||D.over)return;
  if(D.mana<s.cost){toast('Магия иссякла на полуслове!');deselect();sErr();return;}
  D.mana-=s.cost;D.cds[s.id]=s.cd;D.stats.casts++;
- armCast('H');sCast();
- const sp=s;deselect();
- if(sp.type==='shield'){
+ armCast(D.mySide);sCast();
+ if(D.mp)send({type:'cast',id:s.id});
+ const me=D.mySide,foe=D.foeSide;deselect();
+ if(s.type==='shield'){
   setTimeout(()=>{const d=S.duel;if(!d||d.over)return;
-   d.shieldH=true;d.shieldHUntil=d.time+9;syncShields();sShield();
-   burst(HARRY_POS.x,HARRY_POS.y,'#5ec8f2',22,150);ring(HARRY_POS.x,HARRY_POS.y,'#5ec8f2');
-   floater(23,42,'Протего!','block');},200);
- }else if(sp.type==='heal'){
+   d.shield[me]=true;d.shieldUntil[me]=d.time+9;syncShields();sShield();
+   const pos=me==='H'?HARRY_POS:DRACO_POS;
+   burst(pos.x,pos.y,'#5ec8f2',22,150);ring(pos.x,pos.y,'#5ec8f2');
+   floaterSide(me,'Протего!','block');},200);
+ }else if(s.type==='heal'){
   setTimeout(()=>{const d=S.duel;if(!d||d.over)return;
-   d.hpH=clamp(d.hpH+sp.power,0,100);syncBars();sHeal();
-   healSparkles(HARRY_POS.x,HARRY_POS.y);floater(23,42,'+'+sp.power,'heal');},220);
+   applyHeal(me,s.power);},220);
  }else{
-  spawnProjectile('H',sp.color,!!sp.wiggle,()=>resolvePlayerSpell(sp));
+  spawnProjectile(me,s.color,!!s.wiggle,()=>applyHit(foe,s));
  }
 }
-function resolvePlayerSpell(sp){
+function foeCast(spId){
  const D=S.duel;if(!D||D.over)return;
- if(sp.type==='disarm'){
-  if(D.shieldD){D.shieldD=false;syncShields();floater(77,40,'Щит сорван!','info');sBlock();}
-  if(D.draco.phase==='windup'){dracoCancel();D.draco.t+=2.2;floater(77,48,'Палочка выбита!','info');}
-  damageDraco(sp.power,false);
+ const s=SPELL_BY_ID[spId];if(!s)return;
+ const foe=D.foeSide,me=D.mySide;
+ armCast(foe);sCast();
+ if(s.type==='shield'){
+  setTimeout(()=>{const d=S.duel;if(!d||d.over)return;
+   d.shield[foe]=true;d.shieldUntil[foe]=d.time+9;syncShields();sShield();
+   const pos=foe==='H'?HARRY_POS:DRACO_POS;ring(pos.x,pos.y,'#5ec8f2');
+   floaterSide(foe,'Протего','block');},250);
+ }else if(s.type==='heal'){
+  setTimeout(()=>{const d=S.duel;if(!d||d.over)return;applyHeal(foe,s.power);},260);
  }else{
-  if(D.shieldD){D.shieldD=false;syncShields();floater(77,42,'Щит Малфоя!','block');sBlock();
-   burst(DRACO_POS.x,DRACO_POS.y,'#5ec8f2',16,130);return;}
-  damageDraco(sp.power,false);
-  if(D.over)return;
-  if(sp.id==='furnunc'){D.dot={ticks:3,t:1.4};$('boilsD').classList.add('on');}
-  if(sp.id==='tarant'){D.draco.slowCasts=Math.max(D.draco.slowCasts,1);
-   const c=$('charD');c.classList.remove('jiggle');void c.getBoundingClientRect();c.classList.add('jiggle');setTimeout(()=>c.classList.remove('jiggle'),820);}
-  if(sp.id==='levi'){D.draco.stunned=Math.max(D.draco.stunned,1.5);
-   const c=$('charD');c.classList.remove('levitate');void c.getBoundingClientRect();c.classList.add('levitate');setTimeout(()=>c.classList.remove('levitate'),1550);}
+  spawnProjectile(foe,s.color,!!s.wiggle,()=>applyHit(me,s));
+ }
+}
+function applyHeal(side,amount){
+ const D=S.duel;if(!D||D.over)return;
+ if(side==='H')D.hpH=clamp(D.hpH+amount,0,100);else D.hpD=clamp(D.hpD+amount,0,D.hpDMax);
+ syncBars();sHeal();
+ const pos=side==='H'?HARRY_POS:DRACO_POS;
+ healSparkles(pos.x,pos.y);floaterSide(side,'+'+amount,'heal');
+}
+function applyHit(side,sp){
+ const D=S.duel;if(!D||D.over)return;
+ const pos=side==='H'?HARRY_POS:DRACO_POS;
+ if(sp.type==='disarm'){
+  if(D.shield[side]){D.shield[side]=false;syncShields();floaterSide(side,'Щит сорван!','info');sBlock();}
+  if(!D.mp&&side==='D')dracoCancel();
+  if(side===D.mySide&&D.sel){D.prog=0;updateStrip();floaterSide(side,'Палочка дрогнула!','info');}
+  damageSide(side,sp.power,false);return;
+ }
+ if(D.shield[side]){
+  D.shield[side]=false;syncShields();sBlock();
+  floaterSide(side,'Щит!','block');burst(pos.x,pos.y,'#5ec8f2',18,140);ring(pos.x,pos.y,'#5ec8f2');
+  if(side===D.mySide)D.stats.blocks++;
+  return;
+ }
+ damageSide(side,sp.power,false);
+ if(D.over)return;
+ if(sp.id==='furnunc'){D.dot[side]={ticks:3,t:1.4};if(side==='D')$('boilsD').classList.add('on');}
+ if(sp.id==='tarant'){
+  if(!D.mp&&side==='D')D.draco.slowCasts=Math.max(D.draco.slowCasts,1);
+  if(D.mp&&side===D.mySide)D.mana=Math.max(0,D.mana-8);
+  const c=$('char'+side);c.classList.remove('jiggle');void c.getBoundingClientRect();c.classList.add('jiggle');
+  setTimeout(()=>c.classList.remove('jiggle'),820);
+ }
+ if(sp.id==='levi'){
+  D.stun[side]=Math.max(D.stun[side]||0,1.5);
+  const c=$('char'+side);c.classList.remove('levitate');void c.getBoundingClientRect();c.classList.add('levitate');
+  setTimeout(()=>c.classList.remove('levitate'),1550);
+  if(side===D.mySide)toast('Тебя подвесили за ногу!');
  }
 }
 function dracoCancel(){
  const D=S.duel;if(!D)return;
  if(D.draco.phase==='windup'){D.draco.phase='idle';D.draco.t=ROUNDS[D.round-1].delay*DIFFS[S.diff].spd+rand(0,1);D.draco.spell=null;}
 }
-function damageDraco(n,bySnape){
+function damageSide(side,n,bySnape){
  const D=S.duel;if(!D||D.over)return;
- D.hpD=clamp(D.hpD-n,0,D.hpDMax);
- if(!bySnape)D.stats.dmg+=n;
- syncBars();charHit('D');shake(n>=12?8:4.5);sImpact();
- burst(DRACO_POS.x,DRACO_POS.y,bySnape?'#e8b34b':'#ff8a6b',n>=12?30:18,190);
- floater(77,44,'−'+n,'dmg');
- if(D.hpD<=0)endDuel(true);
+ if(side==='H')D.hpH=clamp(D.hpH-n,0,100);
+ else D.hpD=clamp(D.hpD-n,0,D.hpDMax);
+ if(!bySnape&&side===D.foeSide)D.stats.dmg+=n;
+ syncBars();charHit(side);shake(n>=12?8:4.5);sImpact();
+ if(side===D.mySide){const v=$('vignette');v.classList.remove('flash');void v.offsetWidth;v.classList.add('flash');}
+ const pos=side==='H'?HARRY_POS:DRACO_POS;
+ burst(pos.x,pos.y,bySnape?'#e8b34b':'#ff8a6b',n>=12?30:18,190);
+ floaterSide(side,'−'+n,'dmg');
+ if(D.hpH<=0)endDuel('D');
+ else if(D.hpD<=0)endDuel('H');
 }
-function damageHarry(n,bySnape){
- const D=S.duel;if(!D||D.over)return;
- D.hpH=clamp(D.hpH-n,0,100);
- syncBars();charHit('H');shake(n>=12?8:4.5);sImpact();
- const v=$('vignette');v.classList.remove('flash');void v.offsetWidth;v.classList.add('flash');
- burst(HARRY_POS.x,HARRY_POS.y,bySnape?'#e8b34b':'#ff6b5e',n>=12?30:18,190);
- floater(23,44,'−'+n,'dmg');
- if(D.hpH<=0)endDuel(false);
-}
+function floaterSide(side,text,cls){floater(SIDE_X[side],44,text,cls);}
 function syncBars(){
  const D=S.duel;if(!D)return;
  $('hpHFill').style.width=D.hpH+'%';$('hpHText').textContent=Math.ceil(D.hpH);
  $('hpDFill').style.width=(D.hpD/D.hpDMax*100)+'%';$('hpDText').textContent=Math.ceil(D.hpD);
- $('manaFill').style.width=D.mana+'%';$('manaText').textContent=Math.floor(D.mana);
+ const mp=D.mySide==='H';
+ $('manaFillH').style.width=D.mana+'%';$('manaTextH').textContent=Math.floor(D.mana);
+ $('manaFillD').style.width=D.mana+'%';$('manaTextD').textContent=Math.floor(D.mana);
+ $('manaRowH').style.display=mp?'':'none';
+ $('manaRowD').style.display=mp?'none':'';
 }
 function syncShields(){
  const D=S.duel;if(!D)return;
- $('shieldH').classList.toggle('on',D.shieldH);$('shieldHIc').classList.toggle('on',D.shieldH);
- $('shieldD').classList.toggle('on',D.shieldD);$('shieldDIc').classList.toggle('on',D.shieldD);
+ $('shieldH').classList.toggle('on',D.shield.H);$('shieldHIc').classList.toggle('on',D.shield.H);
+ $('shieldD').classList.toggle('on',D.shield.D);$('shieldDIc').classList.toggle('on',D.shield.D);
 }
 function floater(xPct,yPct,text,cls){
  const f=document.createElement('div');
@@ -1259,11 +1480,11 @@ function floater(xPct,yPct,text,cls){
  $('floaters').appendChild(f);
 }
 
-/* ---------- ИИ Драко ---------- */
+/* ---------- ИИ Драко (только бот-режим) ---------- */
 function dracoPick(){
  const D=S.duel,R=D.round;
  if(R===3&&!D.draco.healed&&D.hpD<40){D.draco.healed=true;return 'episkey';}
- const w=D_WEIGHTS[R-1].filter(x=>!(x[0]==='protego'&&(D.shieldD||D.draco.last==='protego')));
+ const w=D_WEIGHTS[R-1].filter(x=>!(x[0]==='protego'&&(D.shield.D||D.draco.last==='protego')));
  let sum=0;w.forEach(x=>sum+=x[1]);let r=Math.random()*sum;
  for(const x of w){r-=x[1];if(r<=0)return x[0];}
  return w[0][0];
@@ -1300,19 +1521,19 @@ function dracoTick(dt){
    armCast('D');sCast();
    const id=dr.spell,sp2=D_SPELLS[id];
    if(sp2.kind==='shield'){
-    setTimeout(()=>{const d=S.duel;if(!d||d.over)return;d.shieldD=true;d.shieldDUntil=d.time+12;syncShields();sShield();
-     ring(DRACO_POS.x,DRACO_POS.y,'#5ec8f2');floater(77,42,'Протего','block');},200);
+    setTimeout(()=>{const d=S.duel;if(!d||d.over)return;d.shield.D=true;d.shieldUntil.D=d.time+12;syncShields();sShield();
+     ring(DRACO_POS.x,DRACO_POS.y,'#5ec8f2');floaterSide('D','Протего','block');},200);
    }else if(sp2.kind==='heal'){
-    setTimeout(()=>{const d=S.duel;if(!d||d.over)return;d.hpD=clamp(d.hpD+sp2.heal,0,d.hpDMax);syncBars();sHeal();
-     healSparkles(DRACO_POS.x,DRACO_POS.y);floater(77,42,'+'+sp2.heal,'heal');pushComment('Малфой подлатался. Мерзкое зрелище.','frown');},220);
+    setTimeout(()=>{const d=S.duel;if(!d||d.over)return;applyHeal('D',sp2.heal);
+     pushComment('Малфой подлатался. Мерзкое зрелище.','frown');},220);
    }else{
     spawnProjectile('D',sp2.color,!!sp2.wiggle,()=>{
      const d=S.duel;if(!d||d.over)return;
-     if(d.shieldH){d.shieldH=false;syncShields();d.stats.blocks++;sBlock();
-      floater(23,42,'Протего!','block');burst(HARRY_POS.x,HARRY_POS.y,'#5ec8f2',20,150);ring(HARRY_POS.x,HARRY_POS.y,'#5ec8f2');return;}
+     if(d.shield.H){d.shield.H=false;syncShields();d.stats.blocks++;sBlock();
+      floaterSide('H','Протего!','block');burst(HARRY_POS.x,HARRY_POS.y,'#5ec8f2',20,150);ring(HARRY_POS.x,HARRY_POS.y,'#5ec8f2');return;}
      const dmg=Math.round((sp2.dmg+ROUNDS[d.round-1].bonus)*DIFFS[S.diff].dmg);
-     if(sp2.kind==='expell'){if(d.sel){d.prog=0;updateStrip();floater(23,50,'Палочка дрогнула!','info');}}
-     damageHarry(dmg,false);
+     if(sp2.kind==='expell'){if(d.mySide==='H'&&d.sel){d.prog=0;updateStrip();floaterSide('H','Палочка дрогнула!','info');}}
+     damageSide('H',dmg,false);
     });
    }
   }
@@ -1322,31 +1543,57 @@ function dracoTick(dt){
 /* ---------- Снейп ---------- */
 function snapeTick(dt){
  const D=S.duel;
+ if(D.mp&&S.mode==='pvp-guest'){ D.snapeT=Math.max(0,D.snapeT-dt); return; } /* гость лишь показывает отсчёт */
  D.snapeT-=dt;
- if(D.snapeT<=0){D.snapeT=rand(14,22);fireSnapeEvent();}
+ if(D.snapeT<=0){
+  const next=rand(14,22);
+  const ev=fireSnapeEvent(next);
+  D.snapeT=next;D.snapeMax=next;
+  if(D.mp)send({type:'snape',id:ev.id,next});
+  return;
+ }
  D.quipT-=dt;
  if(D.quipT<=0){D.quipT=rand(17,26);if(!CM.queue.length)pushComment(pick(QUIPS),'frown');}
 }
-function fireSnapeEvent(){
- const D=S.duel;if(!D||D.over)return;
- const targetH=Math.random()<0.55;
- let pool=SNAPE_EVENTS.filter(e=>(e.t==='h')===targetH&&e.id!==D.lastEvent);
- if(!pool.length)pool=SNAPE_EVENTS.filter(e=>(e.t==='h')===targetH);
- const ev=pick(pool);D.lastEvent=ev.id;
- if(targetH)D.stats.sabH++;else D.stats.sabD++;
+function fireSnapeEvent(next){
+ const D=S.duel;
+ const pool=SNAPE_EVENTS.filter(e=>e.id!==D.lastEvent&&(!D.mp||e.id!=='posture'));
+ const targetH=Math.random()<(D.mp?0.5:0.55);
+ let cands=pool.filter(e=>(e.t==='h')===targetH);
+ if(!cands.length)cands=pool;
+ const ev=pick(cands);
+ D.lastEvent=ev.id;
+ presentSnape(ev);
+ doSnapeEffects(ev);
+ return ev;
+}
+function presentSnape(ev){
+ const D=S.duel;if(!D)return;
+ if(ev.t==='h')D.stats.sabH++;else D.stats.sabD++;
  const g=$('snapeG');g.classList.remove('snape-cast');void g.getBoundingClientRect();g.classList.add('snape-cast');
  setTimeout(()=>g.classList.remove('snape-cast'),1000);
  const tip=tipPos('S');if(tip)burst(tip.x,tip.y,'#b48cff',18,140);
  sSting();
  const b=$('eventBanner');
  b.classList.remove('show','target-h','target-d');void b.offsetWidth;
- b.classList.add('show',targetH?'target-h':'target-d');
- $('bannerLabel').textContent=targetH?'Подлянка Снейпа · против тебя':'Подлянка Снейпа · против Малфоя';
+ b.classList.add('show',ev.t==='h'?'target-h':'target-d');
+ $('bannerLabel').textContent=ev.t==='h'?'Подлянка Снейпа · против Гарри':'Подлянка Снейпа · против Драко';
  $('bannerTitle').textContent=ev.title;$('bannerFx').textContent=ev.fx;
- $('bannerPortrait').innerHTML=portraitSVG('snape',targetH?'smirk':'frown');
+ $('bannerPortrait').innerHTML=portraitSVG('snape',ev.t==='h'?'smirk':'frown');
  clearTimeout(bannerTO);bannerTO=setTimeout(()=>b.classList.remove('show'),3200);
- pushComment(ev.quip,targetH?'smirk':'frown');
- ev.apply(D);
+ pushComment(ev.quip,ev.t==='h'?'smirk':'frown');
+}
+function doSnapeEffects(ev){
+ const D=S.duel;if(!D||D.over)return;
+ switch(ev.id){
+  case 'points': damageSide('H',6,true); floater(SIDE_X.H,40,'−10 очков','points'); break;
+  case 'elbow': if(D.mySide==='H'){D.prog=0;if(D.sel)updateStrip();D.silence=2;floaterSide('H','Руны запечатаны!','info');} break;
+  case 'whisper': D.shield.D=true;D.shieldUntil.D=D.time+12;syncShields();floaterSide('D','Щит Малфоя','block'); break;
+  case 'points20': damageSide('D',8,true); floater(SIDE_X.D,40,'−20 очков','points'); break;
+  case 'mantle': D.stun.D=Math.max(D.stun.D||0,3); if(!D.mp)dracoCancel(); floaterSide('D','Оглушён!','info');
+   if(D.mySide==='D')toast('Снейп наступил на твою мантию — 3 секунды оглушения!'); break;
+  case 'posture': if(!D.mp)D.draco.slowCasts=2; break;
+ }
 }
 
 /* ---------- основной тик дуэли ---------- */
@@ -1357,25 +1604,36 @@ function duelTick(dt){
  if(sec!==D._lastSec){D._lastSec=sec;$('duelTimer').textContent=fmtT(D.time);}
  if(D.over)return;
  D.mana=clamp(D.mana+9*dt,0,100);
- let dirty=false;
- Object.keys(D.cds).forEach(id=>{if(D.cds[id]>0){D.cds[id]=Math.max(0,D.cds[id]-dt);dirty=true;}});
+ Object.keys(D.cds).forEach(id=>{if(D.cds[id]>0)D.cds[id]=Math.max(0,D.cds[id]-dt);});
+ ['H','D'].forEach(sd=>{if(D.stun[sd]>0)D.stun[sd]=Math.max(0,D.stun[sd]-dt);});
+ $('stunH').classList.toggle('on',D.stun.H>0);
+ if(D.mp)$('stunD').classList.toggle('on',D.stun.D>0);
  if(D.silence>0){D.silence-=dt;
   $('kbDuel').classList.add('silenced');
   $('kbSilence').textContent=`Снейп запечатал твои руны… ${Math.max(0,D.silence).toFixed(1)}с`;
   if(D.silence<=0){$('kbDuel').classList.remove('silenced');toast('Печать снята. Руны снова твои.');}
  }
- if(D.shieldH&&D.time>D.shieldHUntil){D.shieldH=false;syncShields();floater(23,46,'Щит растаял','info');}
- if(D.shieldD&&D.time>D.shieldDUntil){D.shieldD=false;syncShields();}
- if(D.dot.ticks>0){D.dot.t-=dt;
-  if(D.dot.t<=0){D.dot.ticks--;D.dot.t=1.5;damageDraco(2,false);floater(77,52,'−2 фурункулы','acid');
-   if(D.dot.ticks<=0)$('boilsD').classList.remove('on');}}
- dracoTick(dt);
- if(!D.over)snapeTick(dt);
+ ['H','D'].forEach(sd=>{
+  if(D.shield[sd]&&D.time>D.shieldUntil[sd]){D.shield[sd]=false;syncShields();floaterSide(sd,'Щит растаял','info');}
+  if(D.dot[sd].ticks>0){D.dot[sd].t-=dt;
+   if(D.dot[sd].t<=0){D.dot[sd].ticks--;D.dot[sd].t=1.5;damageSide(sd,2,false);
+    floater(SIDE_X[sd],52,'−2 фурункулы','acid');
+    if(D.dot[sd].ticks<=0&&sd==='D')$('boilsD').classList.remove('on');}}
+ });
+ if(!D.mp)dracoTick(dt);
+ else{
+  const tele=$('tele');tele.classList.remove('stunned','danger');
+  $('teleFill').style.background='';
+  $('teleName').textContent='Снейп готовит подлянку…';
+  $('teleState').textContent='~'+Math.ceil(D.snapeT)+'с';
+  $('teleFill').style.width=clamp(D.snapeT/D.snapeMax*100,0,100)+'%';
+  D.quipT-=dt;
+  if(D.quipT<=0){D.quipT=rand(17,26);if(!CM.queue.length)pushComment(pick(QUIPS),'frown');}
+ }
+ snapeTick(dt);
  syncBars();syncCards();
 }
-function startDuel(round){
- S.round=round;S.pausedDuel=false;duelToken++;
- S.duel=freshDuel(round);
+function prepDuelUI(D,label){
  parts.length=0;projs.length=0;
  $('floaters').innerHTML='';
  ['charH','charD'].forEach(id=>{const c=$(id);c.classList.remove('fallen','victor','hit','levitate','jiggle');c.parentElement.classList.remove('victor-arm');});
@@ -1383,47 +1641,81 @@ function startDuel(round){
  $('kbDuel').classList.remove('silenced');$('vignette').classList.remove('flash');
  $('eventBanner').classList.remove('show');
  $('resultOverlay').classList.remove('show');
- $('duelRound').textContent='Раунд '+ROMAN[round-1]+' · '+DIFFS[S.diff].name;
+ $('youH').style.display=D.mySide==='H'?'inline-block':'none';
+ $('youD').style.display=D.mySide==='D'?'inline-block':'none';
+ $('duelRound').textContent=label;
  $('duelTimer').textContent='0:00';
  CM.queue.length=0;CM.cur=null;
  showScreen('duel');
  syncBars();syncShields();renderStrip();
+}
+function startDuel(round){
+ S.round=round;S.pausedDuel=false;duelToken++;
+ S.duel=freshDuel(round,false,'H');
+ prepDuelUI(S.duel,`Раунд ${ROMAN[round-1]} · ${DIFFS[S.diff].name}`);
  pushComment(round===1?'Поклонились. Палочки готовы. Не позорьте мой зал.':round===2?'Малфой зол и поднатаскан. Раунд второй. Постарайся не хныкать.':'Финал. Малфой безжалостен, я — тем более. Начинайте.','frown');
  toast(`Раунд ${ROMAN[round-1]} — дуэль началась!`);
  save();
 }
-function endDuel(win){
- const D=S.duel;if(!D||D.over)return;
- D.over=true;D.result=win;S.pausedDuel=false;
- const loser=$(win?'charD':'charH'),winner=$(win?'charH':'charD');
- loser.classList.add('fallen');winner.classList.add('victor');winner.parentElement.classList.add('victor-arm');
- $('stunD').classList.remove('on');$('kbDuel').classList.remove('silenced');
- if(win){sWin();pushComment(D.round===3?'Три победы. Я… впечатлён. Этого не повторится.':pick(['Победа Поттера. Записываю… с прискорбием.','Малфой на полу. Гриффиндор ликует. Как пошло.']),'frown');}
- else{sLose();pushComment('Малфой побеждает. Очевидный исход, если честно.','smirk');}
- const token=++duelToken;
- setTimeout(()=>{if(token===duelToken)showResult(win);},1250);
+function startDuelPvp(){
+ duelToken++;S.pausedDuel=false;
+ S.myReady=false;S.oppReady=false;
+ S.duel=freshDuel(1,true,S.mode==='pvp-host'?'H':'D');
+ prepDuelUI(S.duel,`Против друга · ты — ${S.duel.mySide==='H'?'Гарри':'Драко'}`);
+ pushComment('Двое живых, один помост. Я беспристрастен — к несчастью для обоих.','frown');
+ toast('Дуэль началась! Набирай руны быстрее соперника.');
 }
-function showResult(win){
- const D=S.duel,final=win&&D.round===3;
- $('resCup').classList.toggle('show',final);
- const t=$('resTitle');
- t.className='res-title '+(win?'win':'lose');
- t.textContent=final?'Кубок клуба дуэлей — твой!':win?'Малфой повержен!':'Поттер повержен…';
- $('resQuote').textContent='Снейп: «'+(final?'Три победы подряд. Кубок твой. Не ожидай, что я улыбнусь.':win?(D.round===1?'Пятьдесят очков Гриффиндору. Не радуйся, Поттер, это аванс.':'Снова победа. Слизерин будет… недоволен. А я — тем более.'):'Пятьдесят очков Слизерину. Иди подыши у озера, Поттер.')+'»';
- $('resPoints').innerHTML=win?'<span class="chip gold">+50 очков Гриффиндору'+(final?' · и Кубок':'')+'</span>':'<span class="chip green">+50 очков Слизерину · Снейп доволен</span>';
+function endDuel(winnerSide){
+ const D=S.duel;if(!D||D.over)return;
+ D.over=true;
+ const myWin=winnerSide===D.mySide;
+ D.result=myWin;S.pausedDuel=false;
+ const loser=$(winnerSide==='H'?'charD':'charH'),winner=$(winnerSide==='H'?'charH':'charD');
+ loser.classList.add('fallen');winner.classList.add('victor');winner.parentElement.classList.add('victor-arm');
+ $('stunH').classList.remove('on');$('stunD').classList.remove('on');$('kbDuel').classList.remove('silenced');
+ if(myWin){sWin();}else{sLose();}
+ if(!D.mp)pushComment(myWin?(D.round===3?'Три победы. Я… впечатлён. Этого не повторится.':pick(['Победа Поттера. Записываю… с прискорбием.','Малфой на полу. Гриффиндор ликует. Как пошло.'])):'Малфой побеждает. Очевидный исход, если честно.',myWin?'frown':'smirk');
+ else pushComment(myWin?'Победа. Сдержанно поздравляю. Проигравший пусть моет котлы.':'Поражение. Достойное. Почти.','frown');
+ const token=++duelToken;
+ setTimeout(()=>{if(token===duelToken)showResult(myWin,winnerSide);},1250);
+}
+function showResult(myWin,winnerSide){
+ const D=S.duel;
  const acc=D.stats.keysTotal?Math.round(D.stats.keysGood/D.stats.keysTotal*100):100;
  $('resStats').innerHTML=[
   [fmtT(D.time),'Время'],[acc+'%','Точность рун'],[D.stats.casts,'Заклинаний'],
-  [D.stats.dmg,'Урон нанесён'],[D.stats.blocks,'Ударов отбито'],[D.stats.sabH+' / '+D.stats.sabD,'Подлянки: тебе / ему']
+  [D.stats.dmg,'Урон нанесён'],[D.stats.blocks,'Ударов отбито'],[D.stats.sabH+' / '+D.stats.sabD,'Подлянки: Гарри / Драко']
  ].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  const p=$('resPrimary'),s2=$('resSecondary');
- if(final){p.textContent='Новый турнир (арсенал сохранён)';p.onclick=()=>{hideResult();startDuel(1);};
-  s2.textContent='В холл';s2.onclick=()=>{hideResult();showScreen('title');};
-  confetti();}
- else if(win){p.textContent=`К урокам — раунд ${ROMAN[D.round]} →`;p.onclick=()=>{hideResult();S.round=D.round+1;save();showScreen('study');setStudyQuote('Новые заклинания распечатаны. Малфой тоже не сидел сложа руки.');toast('Открыты новые заклинания!');};
-  s2.textContent='В холл';s2.onclick=()=>{hideResult();showScreen('title');};}
- else{p.textContent='Реванш ↻';p.onclick=()=>{hideResult();startDuel(D.round);};
-  s2.textContent='К урокам';s2.onclick=()=>{hideResult();showScreen('study');setStudyQuote('Поражение — тоже урок. Выучи ещё пару слов, прежде чем позориться снова.');};}
+ $('resTitle').className='res-title '+(myWin?'win':'lose');
+ if(D.mp){
+  $('resCup').classList.remove('show');
+  const wName=winnerSide==='H'?'Гарри Поттер':'Драко Малфой';
+  $('resTitle').textContent=wName+(myWin?' — это ты!':' побеждает');
+  $('resQuote').textContent='Снейп: «'+(myWin?'Победа засчитана. Не обнимай меня, Поттер… или Малфой.':'Поражение. Палочку в зубы и в кабинет — тренироваться.')+'»';
+  $('resPoints').innerHTML=myWin?'<span class="chip gold">Право хвастаться — твоё</span>':'<span class="chip red">Право хвастаться — у соперника</span>';
+  if(S.mode==='pvp-host'){
+   p.textContent='Реванш ↻';p.disabled=false;
+   p.onclick=()=>{hideResult();send({type:'start'});startDuelPvp();};
+  }else{
+   p.textContent='Жду реванша от соперника…';p.disabled=true;
+  }
+  s2.textContent='К урокам (оба)';
+  s2.onclick=()=>{ if(S.mode==='pvp-host')send({type:'study'}); bothToStudy(); };
+ }else{
+  const final=myWin&&D.round===3;
+  $('resCup').classList.toggle('show',final);
+  $('resTitle').textContent=final?'Кубок клуба дуэлей — твой!':myWin?'Малфой повержен!':'Поттер повержен…';
+  $('resQuote').textContent='Снейп: «'+(final?'Три победы подряд. Кубок твой. Не ожидай, что я улыбнусь.':myWin?(D.round===1?'Пятьдесят очков Гриффиндору. Не радуйся, Поттер, это аванс.':'Снова победа. Слизерин будет… недоволен. А я — тем более.'):'Пятьдесят очков Слизерину. Иди подыши у озера, Поттер.')+'»';
+  $('resPoints').innerHTML=myWin?'<span class="chip gold">+50 очков Гриффиндору'+(final?' · и Кубок':'')+'</span>':'<span class="chip green">+50 очков Слизерину · Снейп доволен</span>';
+  if(final){p.textContent='Новый турнир (арсенал сохранён)';p.onclick=()=>{hideResult();startDuel(1);};
+   s2.textContent='В холл';s2.onclick=()=>{hideResult();showScreen('title');};
+   confetti();}
+  else if(myWin){p.textContent=`К урокам — раунд ${ROMAN[D.round]} →`;p.onclick=()=>{hideResult();S.round=D.round+1;save();showScreen('study');setStudyQuote('Новые заклинания распечатаны. Малфой тоже не сидел сложа руки.');toast('Открыты новые заклинания!');};
+   s2.textContent='В холл';s2.onclick=()=>{hideResult();showScreen('title');};}
+  else{p.textContent='Реванш ↻';p.onclick=()=>{hideResult();startDuel(D.round);};
+   s2.textContent='К урокам';s2.onclick=()=>{hideResult();showScreen('study');setStudyQuote('Поражение — тоже урок. Выучи ещё пару слов, прежде чем позориться снова.');};}
+ }
  $('resultOverlay').classList.add('show');
  save();
 }
@@ -1465,7 +1757,7 @@ function confetti(){
 function spawnProjectile(from,color,wiggle,onHit){
  const tip=tipPos(from)||{x:from==='H'?300:700,y:340};
  const target=from==='H'?DRACO_POS:HARRY_POS;
- projs.push({x:tip.x,y:tip.y,tx:target.x,ty:target.y,color,wiggle,onHit,t:0,speed:950,px:tip.x,py:tip.y});
+ projs.push({x:tip.x,y:tip.y,tx:target.x,ty:target.y,color,wiggle,onHit,t:0,speed:950});
 }
 function shake(m){if(!RM)shakeMag=Math.max(shakeMag,m);}
 function fxTick(dt,t){
@@ -1478,7 +1770,7 @@ function fxTick(dt,t){
   for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.t+=dt;
    const dx=p.tx-p.x,dy=p.ty-p.y,dist=Math.hypot(dx,dy);
    if(dist<20){projs.splice(i,1);burst(p.tx,p.ty,p.color,26,210);ring(p.tx,p.ty,p.color);p.onHit();continue;}
-   const step=p.speed*dt;p.px=p.x;p.py=p.y;
+   const step=p.speed*dt;
    p.x+=dx/dist*step;p.y+=dy/dist*step;
    if(p.wiggle){const off=Math.sin(p.t*16)*13;p.x+=-dy/dist*off*dt*8;p.y+=dx/dist*off*dt*8;}
    for(let k=0;k<2;k++)parts.push({x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-25,25),vy:rand(-25,25),life:rand(.2,.4),max:.4,r:rand(1.2,2.6),color:p.color,grav:0,type:'spark'});
@@ -1543,8 +1835,10 @@ function bindInputs(){
   if(S.screen==='study'){
    const tr=S.study.trial;
    if(/^Digit[1-8]$/.test(code)){const i=+code.slice(5)-1;const s=SPELLS[i];
-    if(s){if(s.round>S.round){toast(`«${s.ru}» откроется в раунде ${ROMAN[s.round-1]}`);}else{S.study.sel=s.id;if(tr.active)tr.active=false;sClick();renderBook();renderDetail();}}return;}
-   if(code==='Enter'&&!tr.active){const s=SPELL_BY_ID[S.study.sel];if(s.round<=S.round)startTrial(s);return;}
+    if(s){const locked=!isPvp()&&s.round>S.round;
+     if(locked){toast(`«${s.ru}» откроется в раунде ${ROMAN[s.round-1]}`);}
+     else{S.study.sel=s.id;if(tr.active)tr.active=false;sClick();renderBook();renderDetail();}}return;}
+   if(code==='Enter'&&!tr.active){const s=SPELL_BY_ID[S.study.sel];const locked=!isPvp()&&s.round>S.round;if(!locked)startTrial(s);return;}
    if(code==='Escape'&&tr.active){resetTrial();return;}
    if(tr.active){
     if(CODEMAP[code]){e.preventDefault();handleRuneInput(CODEMAP[code]);}
@@ -1572,29 +1866,54 @@ function bindInputs(){
   S.diff=+b.dataset.diff;sClick();save();
   $('diffSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
  });
- $('startBtn').addEventListener('click',()=>{initAudio();sClick();showScreen('study');setStudyQuote(pick(STUDY_QUOTES));});
- $('resetSave').addEventListener('click',()=>{
-  if(!resetArmed){resetArmed=true;$('resetSave').textContent='Точно стереть весь прогресс? Нажми ещё раз.';
-   setTimeout(()=>{resetArmed=false;$('resetSave').textContent='Стереть прогресс';},3000);return;}
-  resetArmed=false;S.learned.clear();S.grades={};S.round=1;S.pausedDuel=false;S.duel=null;save();
-  $('resetSave').textContent='Стереть прогресс';toast('Прогресс стёрт. Снейп делает вид, что не удивлён.');
+ /* --- режимы --- */
+ $('modeSolo').addEventListener('click',()=>{initAudio();sClick();S.mode='bot';showScreen('study');setStudyQuote(pick(STUDY_QUOTES));});
+ $('modeHost').addEventListener('click',()=>{initAudio();sClick();
+  if(!netAvailable()){toast('Друг-режим недоступен без интернета.');return;}
+  if(NET.peer){$('hostPanel').hidden=!$('hostPanel').hidden;return;}
+  hostCreate();
  });
- $('studyBack').addEventListener('click',()=>{sClick();showScreen('title');});
+ $('hostCancel').addEventListener('click',()=>{netCleanup();$('hostPanel').hidden=true;sClick();});
+ $('copyCode').addEventListener('click',()=>{
+  const c=NET.code||'';if(!c)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).then(()=>toast('Код скопирован: '+c)).catch(()=>toast('Код: '+c));}
+  else toast('Код: '+c);
+ });
+ $('joinBtn').addEventListener('click',()=>{initAudio();sClick();joinByCode();});
+ $('joinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinByCode();}});
+ /* --- обучение --- */
+ $('studyBack').addEventListener('click',()=>{sClick();
+  if(isPvp()){netCleanup();S.mode=null;}
+  showScreen('title');
+ });
  $('bookList').addEventListener('click',e=>{
   const b=e.target.closest('.book-item');if(!b)return;
   const s=SPELL_BY_ID[b.dataset.id];
-  if(s.round>S.round){toast(`Снейп запечатал «${s.ru}» до раунда ${ROMAN[s.round-1]}`);sErr();return;}
+  if(!isPvp()&&s.round>S.round){toast(`Снейп запечатал «${s.ru}» до раунда ${ROMAN[s.round-1]}`);sErr();return;}
   S.study.sel=s.id;if(S.study.trial.active)S.study.trial.active=false;
   sClick();renderBook();renderDetail();
  });
  $('toDuelBtn').addEventListener('click',()=>{if(S.learned.size>=3){sClick();startDuel(S.round);}});
  $('resumeBtn').addEventListener('click',()=>{if(S.pausedDuel&&S.duel&&!S.duel.over){S.pausedDuel=false;sClick();showScreen('duel');toast('Дуэль продолжается!');}});
+ $('readyBtn').addEventListener('click',()=>{
+  if(!isPvp())return;
+  if(!S.myReady&&S.learned.size<3){toast('Сначала изучи хотя бы 3 заклинания.');sErr();return;}
+  S.myReady=!S.myReady;sClick();updateOppUI();
+  send({type:'ready',v:S.myReady});
+  hostMaybeStart();
+ });
+ /* --- дуэль --- */
  $('grimBtn').addEventListener('click',()=>{
   const D=S.duel;if(!D||D.over)return;
+  if(D.mp){toast('В дуэли с другом паузы нет — сражайся!');return;}
   S.pausedDuel=true;deselect();sClick();showScreen('study');
   setStudyQuote('Сбежал в библиотеку посреди дуэли? Допустим. Но помост ждёт.');
  });
- $('restartBtn').addEventListener('click',()=>{sClick();startDuel(S.round);toast('Дуэль начата заново.');});
+ $('restartBtn').addEventListener('click',()=>{
+  const D=S.duel;if(!D)return;
+  if(D.mp){toast('Реванш — после окончания боя. Или жди предложения соперника.');return;}
+  sClick();startDuel(S.round);toast('Дуэль начата заново.');
+ });
  $('arsenalRow').addEventListener('click',e=>{
   const c=e.target.closest('.spell-card');if(!c)return;
   selectSpell(SPELL_BY_ID[c.dataset.id]);
@@ -1632,7 +1951,7 @@ $('alphabetGrid').innerHTML=Object.keys(RUNES).map(id=>
 $('commentPortrait').innerHTML=portraitSVG('snape');
 $('bannerPortrait').innerHTML=portraitSVG('snape','smirk');
 $('diffSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.diff===S.diff));
-if(S.learned.size>0)$('startBtn').textContent='Продолжить обучение →';
+if(!netAvailable())$('netOff').hidden=false;
 setSound(S.sound);
 bindInputs();
 renderStudyAll();
